@@ -162,7 +162,60 @@ function profitCalc(){
 ["pRev","pBuy","pExp"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("input",profitCalc);});
 if(document.getElementById("sOpen")){stockCalc();profitCalc();}
 
-if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
-  window.addEventListener("load",function(){navigator.serviceWorker.register((window.SW_PATH||"sw.js"),{updateViaCache:"none"}).catch(function(){});});
+if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
+  window.addEventListener("load", function(){
+    var appScript = document.currentScript;
+    var scripts = document.getElementsByTagName("script");
+    var appScriptUrl = "";
+    for (var i = 0; i < scripts.length; i++) {
+      if (scripts[i].src && /(?:^|\/)app\.js(?:[?#].*)?$/.test(scripts[i].src)) {
+        appScriptUrl = scripts[i].src;
+        break;
+      }
+    }
+    var swUrl = window.SW_PATH || new URL("sw.js", appScriptUrl || location.href).href;
+    navigator.serviceWorker.register(swUrl, {scope: new URL("./", swUrl).pathname, updateViaCache: "none"})
+      .catch(function(err){ console.warn("PWA service worker registration failed:", err); });
+  });
 }
+
+/* ---------- PWA installation ---------- */
+(function(){
+  var deferredPrompt = null;
+  var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  var installBtn = document.createElement("button");
+  installBtn.type = "button";
+  installBtn.textContent = "অ্যাপ ইনস্টল করুন";
+  installBtn.setAttribute("aria-label", "Install RSOA Entrepreneurship app");
+  installBtn.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:9999;padding:12px 18px;border:0;border-radius:999px;background:#073b8f;color:#fff;font:600 15px sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:none";
+  document.body.appendChild(installBtn);
+
+  window.addEventListener("beforeinstallprompt", function(event){
+    event.preventDefault();
+    deferredPrompt = event;
+    installBtn.style.display = "block";
+  });
+  window.addEventListener("appinstalled", function(){
+    deferredPrompt = null;
+    installBtn.style.display = "none";
+  });
+  if (isIos) installBtn.style.display = "block";
+
+  installBtn.addEventListener("click", async function(){
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    } else if (isIos) {
+      alert("iPhone/iPad-এ Safari দিয়ে এই ওয়েবসাইট খুলুন। Share বোতাম চাপুন, তারপর Add to Home Screen নির্বাচন করুন।");
+    } else {
+      alert("অ্যাপ ইনস্টল করতে সাইটটি HTTPS-এ খুলুন। Chrome/Edge-এর Address Bar-এর Install আইকন অথবা Browser Menu > Install app নির্বাচন করুন।");
+    }
+  });
+})();
+
 })();

@@ -1,1 +1,41 @@
-{"name": "RSOA Entrepreneurship Development", "short_name": "RSOA \u0989\u09a6\u09cd\u09af\u09cb\u0995\u09cd\u09a4\u09be", "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": "#1c1233", "theme_color": "#86198f", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+{
+  "id": "./index.html",
+  "name": "RSOA Entrepreneurship Development",
+  "short_name": "RSOA Entrepreneurship",
+  "description": "বাংলা উদ্যোক্তা উন্নয়ন প্রশিক্ষণ অ্যাপ",
+  "lang": "bn",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#073b8f",
+  "categories": [
+    "education",
+    "training"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
