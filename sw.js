@@ -1,52 +1,10 @@
-const CACHE = "rsoa-entrepreneurship-pwa-v3";
-const CORE_FILES = [
-  "./",
-  "./index.html",
-  "./hub.html",
-  "./style.css",
-  "./app.js",
-  "./manifest.webmanifest",
-  "./favicon.png",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./apple-touch-icon.png",
-  "./module1/index.html",
-  "./module2/index.html",
-  "./module3/index.html",
-  "./module4/index.html",
-  "./module5/index.html"
-];
-
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(CORE_FILES))
-      .then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", event => {
-  const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-
-  event.respondWith(
-    fetch(request).then(response => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(request, copy));
-      }
-      return response;
-    }).catch(() => caches.match(request).then(cached => {
-      if (cached) return cached;
-      if (request.mode === "navigate") return caches.match("./index.html");
-      return Response.error();
-    }))
-  );
+const CACHE='rsoa-ed-v3';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-v2-192.png','./icon-v2-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{
+  const r=e.request;
+  if(r.method!=='GET'||r.headers.has('range')||!r.url.startsWith(self.location.origin))return;
+  if(/\.(mp3|m4a|mp4|webm|ogg|wav)(\?|$)/i.test(r.url))return;
+  e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp));}return res;}).catch(()=>caches.match(r).then(m=>m||caches.match('./index.html'))));
 });
